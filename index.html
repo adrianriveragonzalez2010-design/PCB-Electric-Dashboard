@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCB Electric Dashboard | COMPUTEC Elite</title>
+    
+    <!-- Frameworks de Diseño y Tipografía -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK (Version Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #020617;
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, #020617 80%);
+            scroll-behavior: smooth;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.1);
+        }
+
+        .electron-flow {
+            stroke-dasharray: 6;
+            animation: flow 1.5s linear infinite;
+        }
+
+        @keyframes flow {
+            to { stroke-dashoffset: -24; }
+        }
+
+        /* Estilos para Impresión / Reporte PDF */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+            .glass-card { background: white; border: 1px solid #ccc; color: black; }
+            .text-white, .text-slate-400 { color: black !important; }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navegación -->
+    <nav class="fixed top-0 w-full z-50 glass-card no-print border-b border-white/5 bg-slate-950/60">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-white shadow-lg">E</div>
+                <h1 class="font-bold text-lg tracking-tight uppercase">Computec <span class="text-blue-500">Dashboard</span></h1>
+            </div>
+            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-lg text-xs font-bold transition-all uppercase tracking-widest">
+                Generar PDF
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header / Portada Profesional -->
+    <header class="pt-32 pb-12 px-6 max-w-7xl mx-auto">
+        <div class="glass-card p-10 rounded-[2.5rem] relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="absolute -top-10 -right-10 w-64 h-64 bg-blue-600/10 blur-[100px] rounded-full"></div>
+            <div class="relative z-10 text-center md:text-left">
+                <span class="text-blue-500 font-bold text-xs uppercase tracking-widest mb-3 block">Proyecto Final PBL - ITMC 133-1001</span>
+                <h2 class="text-5xl md:text-6xl font-black text-white tracking-tighter leading-tight mb-4">
+                    PCB ELECTRIC <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">DASHBOARD</span>
+                </h2>
+                <div class="space-y-1">
+                    <p class="text-slate-300 font-medium text-lg">Adrian J. Rivera González • Grado 10-4</p>
+                    <p class="text-slate-500">Instructor: Prof. Roberto Vázquez • 2024</p>
+                </div>
+            </div>
+            <div class="text-center md:text-right">
+                <div class="inline-block p-5 bg-slate-900/50 rounded-2xl border border-white/5">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Estado de Conexión</p>
+                    <p class="text-green-500 font-bold flex items-center gap-2 justify-center md:justify-end">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> NUBE ACTIVA
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 pb-32">
+        
+        <!-- SECCIÓN IZQUIERDA: CÁLCULOS TÉCNICOS -->
+        <div class="lg:col-span-4 space-y-8">
+            
+            <!-- Calculadora de Ley de Ohm -->
+            <section class="glass-card p-8 rounded-[2rem] border-t-4 border-blue-600">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                    <span class="p-2 bg-blue-600/20 rounded-lg">⚡</span> Ley de Ohm
+                </h3>
+                <div class="space-y-5">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 uppercase ml-1 block mb-1">Voltaje (V)</label>
+                        <input type="number" id="ohm-v" placeholder="0.00" class="w-full bg-slate-900/50 border border-white/10 p-4 rounded-xl text-white focus:border-blue-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 uppercase ml-1 block mb-1">Resistencia (Ω)</label>
+                        <input type="number" id="ohm-r" placeholder="0.00" class="w-full bg-slate-900/50 border border-white/10 p-4 rounded-xl text-white focus:border-blue-500 outline-none transition-all">
+                    </div>
+                    <button onclick="calculateOhm()" class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-900/20">
+                        Calcular Corriente (A)
+                    </button>
+                    
+                    <div id="ohm-result" class="hidden">
+                        <div class="p-6 bg-blue-600/10 border border-blue-500/20 rounded-2xl text-center">
+                            <span class="text-[10px] text-blue-400 font-bold uppercase tracking-widest">Intensidad Resultante</span>
+                            <div id="ohm-val" class="text-4xl font-black text-white mt-1">0.00 A</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diagrama Esquemático Dinámico -->
+            <section class="glass-card p-8 rounded-[2rem]">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-6 tracking-widest text-center">Simulación de Circuito</h4>
+                <div id="circuit-box" class="min-h-[160px] bg-slate-950 rounded-2xl border border-white/5 flex items-center justify-center p-4">
+                    <p class="text-slate-600 text-xs italic text-center">Realice un cálculo para visualizar el flujo...</p>
+                </div>
+            </section>
+
+            <!-- Historial en Tiempo Real -->
+            <section class="glass-card p-8 rounded-[2rem] no-print">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-4 tracking-widest">Logs de Actividad</h4>
+                <div id="history-list" class="space-y-3 max-h-[220px] overflow-y-auto pr-2 custom-scrollbar text-xs">
+                    <!-- Logs cargados de Firestore -->
+                </div>
+            </section>
+        </div>
+
+        <!-- SECCIÓN DERECHA: CONSUMO E IA -->
+        <div class="lg:col-span-8 space-y-8">
+            
+            <!-- Auditoría de Consumo -->
+            <section class="glass-card p-8 rounded-[2.5rem]">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                    <h3 class="text-2xl font-bold text-white">Consumo y Ley de Watts</h3>
+                    <div class="bg-blue-600/10 px-5 py-3 rounded-2xl border border-blue-500/20">
+                        <span class="text-[10px] font-bold text-blue-500 block uppercase">Consumo Mensual Estimado</span>
+                        <span id="total-kwh" class="text-2xl font-bold text-white">0.00</span> <span class="text-xs text-slate-400">kWh</span>
+                    </div>
+                </div>
+
+                <form id="consumptionForm" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 no-print">
+                    <input type="text" id="dev-name" placeholder="Enser / Equipo" class="bg-slate-900/50 border border-white/10 p-4 rounded-xl text-sm" required>
+                    <input type="number" id="dev-watts" placeholder="Potencia (W)" class="bg-slate-900/50 border border-white/10 p-4 rounded-xl text-sm" required>
+                    <input type="number" id="dev-hours" placeholder="Horas/Día" class="bg-slate-900/50 border border-white/10 p-4 rounded-xl text-sm" required>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs uppercase tracking-widest transition-all">Añadir</button>
+                </form>
+
+                <div class="overflow-hidden rounded-2xl border border-white/5">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-900/80 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                            <tr>
+                                <th class="p-5">Descripción</th>
+                                <th class="p-5 text-center">Watts</th>
+                                <th class="p-5 text-right">Wh Diario</th>
+                                <th class="p-5 text-right">kWh Mes</th>
+                                <th class="p-5 no-print"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable" class="divide-y divide-white/5 bg-slate-900/20">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CONSULTOR IA (GEMINI 2.5 FLASH) -->
+            <section class="glass-card p-10 rounded-[2.5rem] border-l-8 border-indigo-600 bg-indigo-600/5 relative overflow-hidden">
+                <div class="flex items-center gap-5 mb-6">
+                    <div class="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-600/20">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-xl">Análisis Experto IA</h4>
+                        <p class="text-indigo-400 font-bold text-[10px] uppercase tracking-widest mt-1 italic">Módulo de Eficiencia Computec</p>
+                    </div>
+                </div>
+                <div id="ai-box">
+                    <p id="ai-text" class="text-slate-300 text-sm leading-relaxed">
+                        Ingrese datos de consumo para activar el análisis predictivo de ahorro energético...
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. CONFIGURACIÓN E INICIALIZACIÓN ---
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pbl-adrian-dashboard';
+        const apiKey = ""; // API Key de Gemini inyectada por el entorno
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+
+        // --- 2. LÓGICA DE IA (GEMINI) ---
+        async function runAIAudit(devices) {
+            const display = document.getElementById('ai-text');
+            if (devices.length === 0) return;
+
+            display.innerHTML = `<span class="text-indigo-400 animate-pulse font-bold">Consultando a la IA sobre su consumo...</span>`;
+
+            const prompt = `Actúa como un experto en ingeniería eléctrica. Analiza estos equipos: ${JSON.stringify(devices)}. 
+            Identifica el equipo de mayor consumo y sugiere una estrategia de ahorro técnica (max 40 palabras). 
+            Usa un tono profesional.`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await res.json();
+                display.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Análisis completado.";
+            } catch (e) {
+                display.innerText = "Sugerencia: Considere el uso de temporizadores para reducir el consumo en equipos de alta potencia.";
+            }
+        }
+
+        // --- 3. SIMULACIÓN DE CIRCUITOS (SVG) ---
+        function updateCircuitSVG(v, r, i) {
+            const box = document.getElementById('circuit-box');
+            box.innerHTML = `
+                <svg width="240" height="120" viewBox="0 0 240 120" class="drop-shadow-xl">
+                    <!-- Cables -->
+                    <path d="M40 60 L40 20 L200 20 L200 60 M200 60 L200 100 L40 100 L40 60" fill="none" stroke="#3b82f6" stroke-width="2" class="electron-flow" />
+                    
+                    <!-- Fuente (Voltaje) -->
+                    <rect x="30" y="50" width="20" height="20" rx="4" fill="#020617" stroke="#3b82f6" stroke-width="2" />
+                    <text x="34" y="63" fill="white" font-size="8" font-weight="bold">${v}V</text>
+                    
+                    <!-- Resistencia -->
+                    <path d="M190 50 L210 50 L195 55 L205 60 L195 65 L210 70" fill="none" stroke="#ef4444" stroke-width="2" />
+                    <text x="215" y="63" fill="#ef4444" font-size="8" font-weight="bold">${r}Ω</text>
+                    
+                    <!-- Amperímetro -->
+                    <circle cx="120" cy="20" r="12" fill="#020617" stroke="#10b981" stroke-width="2" />
+                    <text x="114" y="23" fill="#10b981" font-size="7" font-weight="bold">${i.toFixed(1)}A</text>
+                </svg>
+            `;
+        }
+
+        function calculateOhm() {
+            const v = parseFloat(document.getElementById('ohm-v').value);
+            const r = parseFloat(document.getElementById('ohm-r').value);
+            
+            if (v && r && r > 0) {
+                const i = v / r;
+                document.getElementById('ohm-val').innerText = i.toFixed(2) + " A";
+                document.getElementById('ohm-result').classList.remove('hidden');
+                updateCircuitSVG(v, r, i);
+                saveLog("Ley de Ohm", `Cálculo: ${v}V / ${r}Ω = ${i.toFixed(2)}A`);
+            }
+        }
+
+        // --- 4. PERSISTENCIA DE DATOS (FIREBASE) ---
+        async function initApp() {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await auth.signInWithCustomToken(__initial_auth_token);
+            } else {
+                await auth.signInAnonymously();
+            }
+
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    startSync();
+                }
+            });
+        }
+
+        function startSync() {
+            const userPath = db.collection('artifacts').doc(appId).collection('users').doc(currentUser.uid);
+            
+            // Sync de Equipos
+            userPath.collection('devices').onSnapshot(snap => {
+                const list = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderTable(list);
+                if (list.length > 0) runAIAudit(list);
+            });
+
+            // Sync de Logs
+            userPath.collection('logs').onSnapshot(snap => {
+                const logs = snap.docs.map(doc => doc.data());
+                renderLogs(logs);
+            });
+        }
+
+        async function saveLog(type, detail) {
+            if (!currentUser) return;
+            await db.collection('artifacts').doc(appId).collection('users').doc(currentUser.uid)
+                    .collection('logs').add({ type, detail, time: new Date().toLocaleTimeString() });
+        }
+
+        document.getElementById('consumptionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('dev-name').value,
+                watts: parseFloat(document.getElementById('dev-watts').value),
+                hours: parseFloat(document.getElementById('dev-hours').value),
+                timestamp: Date.now()
+            };
+            await db.collection('artifacts').doc(appId).collection('users').doc(currentUser.uid).collection('devices').add(data);
+            e.target.reset();
+            saveLog("Consumo", `Equipo añadido: ${data.name} (${data.watts}W)`);
+        });
+
+        function renderTable(list) {
+            const body = document.getElementById('dataTable');
+            let grandTotal = 0;
+            body.innerHTML = '';
+            
+            list.forEach(item => {
+                const wh = item.watts * item.hours;
+                const kwh = (wh * 30) / 1000;
+                grandTotal += kwh;
+                body.innerHTML += `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="p-5 font-bold text-white">${item.name}</td>
+                        <td class="p-5 text-center text-slate-400 font-mono">${item.watts}W</td>
+                        <td class="p-5 text-right font-bold text-blue-400">${wh.toLocaleString()} Wh</td>
+                        <td class="p-5 text-right font-bold text-blue-500">${kwh.toFixed(2)} kWh</td>
+                        <td class="p-5 text-right no-print">
+                            <button onclick="deleteDoc('${item.id}', 'devices')" class="text-slate-600 hover:text-red-500 transition-colors text-lg">✕</button>
+                        </td>
+                    </tr>`;
+            });
+            document.getElementById('total-kwh').innerText = grandTotal.toFixed(2);
+        }
+
+        function renderLogs(logs) {
+            const box = document.getElementById('history-list');
+            box.innerHTML = logs.slice(-5).reverse().map(l => `
+                <div class="p-3 bg-white/5 rounded-xl border border-white/5 mb-2">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-blue-500 font-bold uppercase text-[9px]">${l.type}</span>
+                        <span class="text-slate-600 text-[9px]">${l.time}</span>
+                    </div>
+                    <p class="text-slate-400 italic">${l.detail}</p>
+                </div>
+            `).join('');
+        }
+
+        async function deleteDoc(id, coll) {
+            await db.collection('artifacts').doc(appId).collection('users').doc(currentUser.uid).collection(coll).doc(id).delete();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
